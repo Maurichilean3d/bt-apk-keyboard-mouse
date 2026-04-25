@@ -1,3 +1,12 @@
-#!/usr/bin/env bash
-set -euo pipefail
-gradle "$@"
+#!/usr/bin/env sh
+
+APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+WRAPPER_JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+
+if [ -f "$WRAPPER_JAR" ]; then
+  exec java -classpath "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain "$@"
+fi
+
+echo "gradle-wrapper.jar no está en android/gradle/wrapper/." >&2
+echo "Usando gradle del sistema como fallback..." >&2
+exec gradle "$@"

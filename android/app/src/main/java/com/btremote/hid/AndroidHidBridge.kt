@@ -129,8 +129,8 @@ class AndroidHidBridge(private val context: Context) {
     @SuppressLint("MissingPermission")
     @JavascriptInterface
     fun sendKey(key: String) {
-        val usage = KEY_MAP[key.uppercase()] ?: return
-        sendKeyboardReport(usage)
+        val keyEvent = KEY_MAP[key.uppercase()] ?: return
+        sendKeyboardReport(keyEvent.modifier, keyEvent.usage)
     }
 
     @SuppressLint("MissingPermission")
@@ -157,11 +157,17 @@ class AndroidHidBridge(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    private fun sendKeyboardReport(usage: Byte) {
+    @JavascriptInterface
+    fun isConnected(): Boolean {
+        return hostDevice != null
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun sendKeyboardReport(modifier: Byte, usage: Byte) {
         val host = hostDevice ?: return
         val proxy = hidDevice ?: return
 
-        val press = byteArrayOf(0x00, 0x00, usage, 0x00, 0x00, 0x00, 0x00, 0x00)
+        val press = byteArrayOf(modifier, 0x00, usage, 0x00, 0x00, 0x00, 0x00, 0x00)
         val release = byteArrayOf(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
 
         proxy.sendReport(host, KEYBOARD_REPORT_ID, press)
@@ -173,49 +179,55 @@ class AndroidHidBridge(private val context: Context) {
         private const val KEYBOARD_REPORT_ID = 1
         private const val MOUSE_REPORT_ID = 2
 
+        private data class HidKey(val usage: Byte, val modifier: Byte = 0x00)
+
         private val KEY_MAP = mapOf(
-            "A" to 0x04.toByte(),
-            "B" to 0x05.toByte(),
-            "C" to 0x06.toByte(),
-            "D" to 0x07.toByte(),
-            "E" to 0x08.toByte(),
-            "F" to 0x09.toByte(),
-            "G" to 0x0A.toByte(),
-            "H" to 0x0B.toByte(),
-            "I" to 0x0C.toByte(),
-            "J" to 0x0D.toByte(),
-            "K" to 0x0E.toByte(),
-            "L" to 0x0F.toByte(),
-            "M" to 0x10.toByte(),
-            "N" to 0x11.toByte(),
-            "O" to 0x12.toByte(),
-            "P" to 0x13.toByte(),
-            "Q" to 0x14.toByte(),
-            "R" to 0x15.toByte(),
-            "S" to 0x16.toByte(),
-            "T" to 0x17.toByte(),
-            "U" to 0x18.toByte(),
-            "V" to 0x19.toByte(),
-            "W" to 0x1A.toByte(),
-            "X" to 0x1B.toByte(),
-            "Y" to 0x1C.toByte(),
-            "Z" to 0x1D.toByte(),
-            "1" to 0x1E.toByte(),
-            "2" to 0x1F.toByte(),
-            "3" to 0x20.toByte(),
-            "4" to 0x21.toByte(),
-            "5" to 0x22.toByte(),
-            "6" to 0x23.toByte(),
-            "7" to 0x24.toByte(),
-            "8" to 0x25.toByte(),
-            "9" to 0x26.toByte(),
-            "0" to 0x27.toByte(),
-            "ENTER" to 0x28.toByte(),
-            "BKSP" to 0x2A.toByte(),
-            "SPACE" to 0x2C.toByte(),
-            "," to 0x36.toByte(),
-            "." to 0x37.toByte(),
-            "-" to 0x2D.toByte(),
+            "A" to HidKey(0x04.toByte()),
+            "B" to HidKey(0x05.toByte()),
+            "C" to HidKey(0x06.toByte()),
+            "D" to HidKey(0x07.toByte()),
+            "E" to HidKey(0x08.toByte()),
+            "F" to HidKey(0x09.toByte()),
+            "G" to HidKey(0x0A.toByte()),
+            "H" to HidKey(0x0B.toByte()),
+            "I" to HidKey(0x0C.toByte()),
+            "J" to HidKey(0x0D.toByte()),
+            "K" to HidKey(0x0E.toByte()),
+            "L" to HidKey(0x0F.toByte()),
+            "M" to HidKey(0x10.toByte()),
+            "N" to HidKey(0x11.toByte()),
+            "Ñ" to HidKey(0x33.toByte()),
+            "O" to HidKey(0x12.toByte()),
+            "P" to HidKey(0x13.toByte()),
+            "Q" to HidKey(0x14.toByte()),
+            "R" to HidKey(0x15.toByte()),
+            "S" to HidKey(0x16.toByte()),
+            "T" to HidKey(0x17.toByte()),
+            "U" to HidKey(0x18.toByte()),
+            "V" to HidKey(0x19.toByte()),
+            "W" to HidKey(0x1A.toByte()),
+            "X" to HidKey(0x1B.toByte()),
+            "Y" to HidKey(0x1C.toByte()),
+            "Z" to HidKey(0x1D.toByte()),
+            "1" to HidKey(0x1E.toByte()),
+            "2" to HidKey(0x1F.toByte()),
+            "3" to HidKey(0x20.toByte()),
+            "4" to HidKey(0x21.toByte()),
+            "5" to HidKey(0x22.toByte()),
+            "6" to HidKey(0x23.toByte()),
+            "7" to HidKey(0x24.toByte()),
+            "8" to HidKey(0x25.toByte()),
+            "9" to HidKey(0x26.toByte()),
+            "0" to HidKey(0x27.toByte()),
+            "ENTER" to HidKey(0x28.toByte()),
+            "BKSP" to HidKey(0x2A.toByte()),
+            "SPACE" to HidKey(0x2C.toByte()),
+            "CTRL" to HidKey(0x00, 0x01),
+            "SHIFT" to HidKey(0x00, 0x02),
+            "ALT" to HidKey(0x00, 0x04),
+            "," to HidKey(0x36.toByte()),
+            "." to HidKey(0x37.toByte()),
+            "-" to HidKey(0x2D.toByte()),
         )
 
         private val REPORT_DESCRIPTOR = byteArrayOf(

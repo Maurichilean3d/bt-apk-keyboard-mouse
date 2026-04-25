@@ -3,7 +3,7 @@ import { Keyboard } from './components/Keyboard';
 import { Trackpad } from './components/Trackpad';
 import { MouseButtons } from './components/MouseButtons';
 import { motion, AnimatePresence } from 'motion/react';
-import { clickHidMouse, connectHid, disconnectHid, isAndroidBridgeAvailable, moveHidMouse, sendHidKey } from './lib/androidHid';
+import { clickHidMouse, connectHid, disconnectHid, isAndroidBridgeAvailable, isHidConnected, moveHidMouse, sendHidKey } from './lib/androidHid';
 
 type Mode = 'keyboard' | 'trackpad';
 
@@ -44,9 +44,18 @@ export default function App() {
     }
 
     setLastAction('Solicitando conexión Bluetooth HID...');
-    const connected = connectHid();
-    setIsConnected(connected);
-    setLastAction(connected ? 'Bluetooth HID conectado' : 'No se pudo conectar por Bluetooth HID');
+    const requested = connectHid();
+    if (!requested) {
+      setIsConnected(false);
+      setLastAction('No se pudo iniciar la conexión Bluetooth HID');
+      return;
+    }
+
+    window.setTimeout(() => {
+      const connected = isHidConnected();
+      setIsConnected(connected);
+      setLastAction(connected ? 'Bluetooth HID conectado' : 'Conexión iniciada. Empareja/acepta en el PC para completar.');
+    }, 1200);
   }, [isConnected]);
 
   return (

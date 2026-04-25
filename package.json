@@ -11,7 +11,7 @@
     "lint": "tsc --noEmit",
     "build:web": "npm run build",
     "sync:android:web": "rm -rf android/app/src/main/assets/web && mkdir -p android/app/src/main/assets/web && cp -R dist/. android/app/src/main/assets/web/",
-    "build:apk:debug": "npm run build:web && npm run sync:android:web && cd android && ./gradlew assembleDebug"
+    "build:apk:debug": "bash ./scripts/build-android-debug.sh"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

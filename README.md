@@ -1,53 +1,61 @@
 # BT APK Keyboard + Mouse (Android HID)
 
-Este repo ahora incluye:
+Este repo incluye una app Android instalable que usa la UI existente (teclado + trackpad) y la conecta a Bluetooth HID para controlar un PC.
 
-- UI React/Vite (teclado + trackpad) para enviar eventos HID.
-- Proyecto Android nativo (`/android`) que embebe la UI en `WebView`.
-- Puente `AndroidHid` (JavaScript Interface) para enviar teclado/mouse por Bluetooth HID al PC.
+## Qué hay en el repo
+
+- Frontend React/Vite con teclado y trackpad (`src/`).
+- App Android nativa (`android/`) con `WebView` + puente JavaScript `AndroidHid`.
+- Implementación HID nativa en Kotlin (`AndroidHidBridge.kt`).
 
 ## Requisitos
 
 - Node.js 20+
-- Android SDK + Android Studio
-- JDK 17 (recomendado para AGP 8.x)
-- Teléfono Android con API 28+
+- Android SDK (platform + build-tools)
+- JDK 17 (obligatorio recomendado para AGP 8.x)
 
-## Flujo para generar APK
-
-1. Construir el frontend:
+## Construir APK debug
 
 ```bash
 npm install
-npm run build:web
-```
-
-2. Copiar el build web a assets Android:
-
-```bash
-npm run sync:android:web
-```
-
-3. Compilar APK debug:
-
-```bash
 npm run build:apk:debug
 ```
 
-Salida esperada:
+Este comando:
+
+1. Compila la web (`npm run build:web`).
+2. Copia `dist/` a `android/app/src/main/assets/web`.
+3. Compila Android con JDK 17.
+
+APK resultante:
 
 - `android/app/build/outputs/apk/debug/app-debug.apk`
 
-## Uso en Android
+## Instalación en el teléfono
 
-1. Instala el APK en tu teléfono.
-2. Empareja tu PC con el teléfono desde ajustes Bluetooth Android.
-3. Abre la app y toca **Vincular**.
-4. Usa el teclado y trackpad de la UI para controlar el PC.
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-## Notas importantes
+## Uso para controlar PC por Bluetooth
 
-- El puente HID está en `android/app/src/main/java/com/btremote/hid/AndroidHidBridge.kt`.
-- La UI llama al puente desde `src/lib/androidHid.ts`.
-- Si abres la UI fuera de Android (ej. navegador desktop), muestra un mensaje indicando que el puente no existe.
-- Algunas ROMs/dispositivos restringen el perfil HID Device; en esos casos la conexión puede fallar aunque la app compile correctamente.
+1. Empareja el teléfono Android con tu PC en ajustes Bluetooth.
+2. Abre la app y toca **Vincular**.
+3. Usa el teclado y el trackpad de la interfaz.
+
+## Notas técnicas
+
+- Puente JS (frontend): `src/lib/androidHid.ts`
+- Lado nativo Android: `android/app/src/main/java/com/btremote/hid/AndroidHidBridge.kt`
+- Activity principal + permisos/runtime: `android/app/src/main/java/com/btremote/hid/MainActivity.kt`
+
+## Troubleshooting rápido
+
+- Si no se genera APK, verifica que `java -version` sea 17 al compilar.
+- Si conecta pero no escribe en PC, elimina emparejamiento y vuelve a emparejar.
+- Algunos fabricantes bloquean parcialmente HID Device en ciertas ROMs Android.
+
+
+## Generar APK desde GitHub Actions
+
+Si tu entorno local no resuelve plugins de Gradle, dispara el workflow `.github/workflows/android-apk.yml` con **Run workflow** y descarga el artefacto `app-debug-apk`.

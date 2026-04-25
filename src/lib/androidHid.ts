@@ -6,6 +6,7 @@ type AndroidHidBridge = {
   sendKey: (key: string) => void;
   moveMouse: (dx: number, dy: number) => void;
   clickMouse: (button: 'left' | 'right') => void;
+  isConnected: () => boolean;
 };
 
 declare global {
@@ -41,4 +42,9 @@ export const moveHidMouse = (dx: number, dy: number): void => {
 export const clickHidMouse = (button: 'left' | 'right'): void => {
   if (!isAndroidBridgeAvailable()) return;
   window.AndroidHid?.clickMouse(button);
+};
+
+export const isHidConnected = (): boolean => {
+  if (!isAndroidBridgeAvailable()) return false;
+  return Boolean(window.AndroidHid?.isConnected?.());
 };
