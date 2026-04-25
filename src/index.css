@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --bg: #0f172a;
+  --bg-deep: #020617;
+  --key-bg: #1e293b;
+  --key-active: #334155;
+  --text: #f8fafc;
+  --accent: #ef4444;
+  --highlight: #3b82f6;
+  --shadow: 0 2px 0 0 #020617;
+  --keyboard-inset: inset 0 0 20px rgba(0,0,0,0.5);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  font-family: var(--font-sans);
+}
+
+.key-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.key-btn {
+  background-color: var(--key-bg);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 24px;
+  box-shadow: var(--shadow);
+  flex: 1;
+  min-width: 0;
+  height: 85px;
+  transition: transform 0.05s ease, background-color 0.1s ease;
+  color: var(--text);
+}
+
+.key-btn:active {
+  background-color: var(--key-active);
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.special-key {
+  background-color: var(--key-active);
+  font-size: 16px;
+  flex: 1.5;
+}
+
+.keyboard-container {
+  background-color: var(--bg-deep);
+  padding: 12px;
+  border-radius: 16px;
+  box-shadow: var(--keyboard-inset);
+}
+

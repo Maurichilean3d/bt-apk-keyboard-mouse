@@ -1,0 +1,6 @@
+{
+  "name": "BlueHID Controller",
+  "description": "Virtual Bluetooth HID Controller with Spanish keyboard, trackpoint nipple, and trackpad mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
